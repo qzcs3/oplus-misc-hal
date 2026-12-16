@@ -1,0 +1,49 @@
+; Reference SELinux CIL fragment for Samsung Galaxy A52s 5G (plat_sepolicy_vers=30.0)
+; IOplusMisc AIDL HAL (vendor.oplus.hardware.misc.IOplusMisc/default, V1)
+;
+; Stage into target/vendor/etc/selinux/{vendor_sepolicy.cil,vendor_service_contexts,vendor_file_contexts}
+; ONLY when explicitly approved for vendor.img integration.
+;
+; Client is system_server (ColorMiscNodeManagerService via ServiceManager.
+; checkService). The daemon touches no sysfs/proc nodes (all donor node
+; families are Ace-6-only hardware absent on A52s), so no file grants.
+;
+; --- vendor_service_contexts ---
+; vendor.oplus.hardware.misc.IOplusMisc/default u:object_r:oplus_hal_misc_service:s0
+;
+; --- vendor_file_contexts ---
+; /(vendor|system/vendor|odm)/bin/hw/vendor\.oplus\.hardware\.misc-V1-service u:object_r:oplus_hal_misc_exec:s0
+;
+; --- vendor_sepolicy.cil ---
+; === IOplusMisc AIDL HAL (V1) ===
+(type oplus_hal_misc)
+(roletype object_r oplus_hal_misc)
+(type oplus_hal_misc_exec)
+(roletype object_r oplus_hal_misc_exec)
+(type oplus_hal_misc_service)
+(roletype object_r oplus_hal_misc_service)
+
+(typeattribute hal_misc)
+(typeattribute hal_misc_client)
+(typeattribute hal_misc_server)
+
+(typeattributeset domain (oplus_hal_misc))
+(typeattributeset halserverdomain (oplus_hal_misc))
+(typeattributeset mlstrustedsubject (oplus_hal_misc))
+(typeattributeset hal_misc (oplus_hal_misc))
+(typeattributeset hal_misc_server (oplus_hal_misc))
+(typeattributeset hal_misc_client (system_server_30_0))
+
+; init transition + exec entrypoint
+(allow init_30_0 oplus_hal_misc_exec (file (read getattr map execute open)))
+(allow init_30_0 oplus_hal_misc (process (transition)))
+(allow oplus_hal_misc oplus_hal_misc_exec (file (read getattr map execute open entrypoint)))
+(typetransition init_30_0 oplus_hal_misc_exec process oplus_hal_misc)
+(allow init_30_0 oplus_hal_misc (process (siginh rlimitinh)))
+(dontaudit init_30_0 oplus_hal_misc (process (noatsecure)))
+
+; binder registration + client find/call
+(allow oplus_hal_misc oplus_hal_misc_service (service_manager (add)))
+(allow system_server_30_0 oplus_hal_misc_service (service_manager (find)))
+(allow system_server_30_0 oplus_hal_misc (binder (call transfer)))
+(allow oplus_hal_misc system_server_30_0 (binder (call transfer)))

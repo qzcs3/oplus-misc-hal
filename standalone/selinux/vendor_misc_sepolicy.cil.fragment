@@ -47,3 +47,11 @@
 (allow system_server_30_0 oplus_hal_misc_service (service_manager (find)))
 (allow system_server_30_0 oplus_hal_misc (binder (call transfer)))
 (allow oplus_hal_misc system_server_30_0 (binder (call transfer)))
+
+; RGB notification LED nodes (PM8350C LPG via leds_qcom_lpg, flags 180/185/186/205/206/225/226)
+; Live labels on device (verified): /sys/class/leds dir = sysfs_leds,
+; channel dirs + brightness/max_brightness/trigger files = sysfs.
+(allow oplus_hal_misc sysfs_leds_30_0 (dir (search)))
+(allow oplus_hal_misc sysfs_leds_30_0 (lnk_file (read getattr open)))
+(allow oplus_hal_misc sysfs_30_0 (dir (search read open getattr)))
+(allow oplus_hal_misc sysfs_30_0 (file (read write getattr open)))

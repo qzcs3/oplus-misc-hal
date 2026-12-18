@@ -19,15 +19,27 @@ missing-backend behavior exactly with no fabricated values:
 | Method | Returns |
 |---|---|
 | `initialize()` | `0` (`OplusMiscStatus::OK`) |
-| `isMiscNodeSupport(deviceId, nodeFlag)` | `-1` (framework treats `> 0` as supported) |
-| `miscReadNodeFile(deviceId, nodeFlag)` | `""` |
-| `miscWriteNodeFile(deviceId, nodeFlag, info)` | `-1` |
-| `saveCalibrationData(type, data, length)` | `false` |
+| `isMiscNodeSupport(deviceId, nodeFlag)` | `1` for mapped LED flags whose node exists, else `-1` |
+| `miscReadNodeFile(deviceId, nodeFlag)` | file content (trimmed/capped) for mapped flags, `""` otherwise |
+| `miscWriteNodeFile(deviceId, nodeFlag, info)` | `0` on mapped-node write success, `-1` otherwise |
+| `saveCalibrationData(type, data, length)` | `false` (no A52s calibration backing store) |
 
-> Status: built and staged for the A52s ColorOS 17.0.1 vendor image;
-> replaces 26 `IOplusMisc` find AVCs + repeated
-> `"Failed to get oplus misc service"` framework errors with clean calls.
-> Details in `patches/Documentation/HALS-rdMap.md` (watchlist table).
+Mapped flags (real A52s equivalents, PM8350C LPG `leds_qcom_lpg`):
+red 180 (support, synthesized from `max_brightness`)/185/186,
+green 205/206, blue 225/226 →
+`/sys/class/leds/{red,green,blue}/{brightness,trigger,max_brightness}`
+(symlinks to `.../pm8350c@2:pwms@e800/leds/{red,green,blue}`, labeled
+`sysfs`; the `/sys/class/leds` dir itself is `sysfs_leds`). Verified
+live with root available: support=1, readback correct, write round-trip
+OK, 0 AVCs.
+Full donor RE (105-entry table dump, method disassembly) in
+`docs/RE.md`; raw artifacts in
+`patches/Decompilation/oplus-misc/oplus-misc_V1/`.
+
+> Status: built, staged, and live on vendor v77; replaces 26
+> `IOplusMisc` find AVCs + repeated `"Failed to get oplus misc service"`
+> framework errors with clean calls. Details in
+> `patches/Documentation/HALS-rdMap.md` (watchlist table).
 
 ## Build
 

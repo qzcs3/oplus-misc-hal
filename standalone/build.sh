@@ -102,6 +102,7 @@ STRICT_FLAGS=(-Wall -Wextra -Werror -Wno-unused-parameter -Wno-deprecated-declar
 
 echo "== compiling =="
 OWN_SOURCES=(
+    "$ROOT/src/MiscNodeBackend.cpp"
     "$ROOT/src/MiscService.cpp"
 )
 i=0
